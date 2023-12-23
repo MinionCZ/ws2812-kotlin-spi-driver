@@ -1,4 +1,4 @@
-package data
+package cz.fel.mam.ws2812.led.driver.data
 
 import kotlin.math.abs
 

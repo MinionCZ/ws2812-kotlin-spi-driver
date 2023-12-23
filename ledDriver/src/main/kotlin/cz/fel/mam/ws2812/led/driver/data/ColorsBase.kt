@@ -1,6 +1,6 @@
-package data
+package cz.fel.mam.ws2812.led.driver.data
 
-import spi.SpiBitsRepresentation
+import cz.fel.mam.ws2812.led.driver.spi.SpiBitsRepresentation
 
 
 internal object ColorConstants {

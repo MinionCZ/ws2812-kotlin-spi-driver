@@ -1,4 +1,4 @@
-package spi
+package cz.fel.mam.ws2812.led.driver.spi
 
 internal enum class SpiBitsRepresentation(val representation: Int) {
     ONE(0b1110),
