@@ -4,7 +4,7 @@ import spi.SpiBitsRepresentation
 
 
 internal object ColorConstants {
-    val RGB_VALUE_RANGE = 0..255
+
     const val LAST_BIT_MASK = 0b01
     const val PRE_LAST_BIT_MASK = 0b10
     const val SPI_BYTES_PER_COLOR = 4

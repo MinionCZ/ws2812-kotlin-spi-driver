@@ -1,5 +1,7 @@
 package data
 
+import kotlin.math.abs
+
 
 class HsvColor(h: Double, s: Double, v: Double) : Color {
 
@@ -8,32 +10,39 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
     val v: Double
 
     init {
-        this.h = checkColorRange(h, HUE_RANGE, "Hue needs to be in range from 0 to 360, but was $h")
+        this.h = checkHueRange(h, "Hue is out of range from 0 to 360, but was $h")
         this.s =
-            checkColorRange(s, SATURATION_AND_VALUE_RANGE, "Saturation needs to be in range from 0 to 1, but was $s")
-        this.v = checkColorRange(v, SATURATION_AND_VALUE_RANGE, "Value needs to be in range from 0 to 1, but was $v")
+            checkSaturationAndValueColorRange(s, "Saturation needs to be in range from 0 to 1, but was $s")
+        this.v = checkSaturationAndValueColorRange(v, "Value needs to be in range from 0 to 1, but was $v")
     }
 
-    private fun checkColorRange(color: Double, range: ClosedFloatingPointRange<Double>, errorMessage: String): Double {
-        require(color in range) {
+    private fun checkSaturationAndValueColorRange(color: Double, errorMessage: String): Double {
+        require(color in SATURATION_AND_VALUE_RANGE) {
             errorMessage
         }
         return color
     }
 
+    private fun checkHueRange(hue: Double, errorMessage: String): Double {
+        require(hue in HUE_RANGE) {
+            errorMessage
+        }
+        return hue
+    }
 
     fun createColorWithUpdatedValuesBy(h: Double, s: Double, v: Double, allowHueModulation: Boolean = false): HsvColor {
-        val newS = checkColorRange(
+        val newS = checkSaturationAndValueColorRange(
             this.s + s,
-            SATURATION_AND_VALUE_RANGE,
             "Sum of old saturation (${this.s}) and passed value ($s) is not in range from 0 to 1"
         )
-        val newV = checkColorRange(
-            this.v + v, SATURATION_AND_VALUE_RANGE,
-            "Sum of old value (${this.v}) and new value ($v) is not in range from 0 to 1"
+        val newV = checkSaturationAndValueColorRange(
+            this.v + v, "Sum of old value (${this.v}) and new value ($v) is not in range from 0 to 1"
         )
         val newH = if (allowHueModulation) checkHueWhenModulationIsAllowed(h)
-        else checkColorRange(this.h + h, HUE_RANGE, "Sum of hue value (${this.h}) and passedValue ($h) is lower than 0")
+        else checkHueRange(
+            this.h + h,
+            "Sum of hue value (${this.h}) and passedValue ($h) is out of range from 0 to 360"
+        )
         return HsvColor(newH, newS, newV)
     }
 
@@ -46,19 +55,37 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
         return newHue.mod(HUE_PERIOD)
     }
 
-
-
-
-    override fun serializeForSpi(): List<Int> {
-        TODO("Not yet implemented")
+    fun toRgbColor(): RgbColor {
+        val c = v * s
+        val x = c * (1 - abs((h / 60.0).mod(2.0) - 1))
+        val m = v - c
+        val (redCoef, greenCoef, blueCoef) = calculateRgbCoefficients(c, x)
+        val r = ((redCoef + m) * RgbColor.MAX_RGB_VALUE).toInt()
+        val g = ((greenCoef + m) * RgbColor.MAX_RGB_VALUE).toInt()
+        val b = ((blueCoef + m) * RgbColor.MAX_RGB_VALUE).toInt()
+        return RgbColor(r, g, b)
     }
+
+    private fun calculateRgbCoefficients(c: Double, x: Double): Triple<Double, Double, Double> =
+        when (h) {
+            in 0.0..<60.0 -> Triple(c, x, 0.0)
+            in 60.0..<120.0 -> Triple(x, c, 0.0)
+            in 120.0..<180.0 -> Triple(0.0, c, x)
+            in 180.0..<240.0 -> Triple(0.0, x, c)
+            in 240.0..300.0 -> Triple(x, 0.0, c)
+            in 300.0..<360.0 -> Triple(c, 0.0, x)
+            else -> error("Unreachable state was reached inside calculateRgbCoefficients")
+        }
+
+
+    override fun serializeForSpi(): List<Int> = toRgbColor().serializeForSpi()
 
 
     companion object {
         private val SATURATION_AND_VALUE_RANGE = 0.0..1.0
         private const val HUE_PERIOD = 360.0
         private const val HUE_MIN_VALUE = 0.0
-        private val HUE_RANGE = HUE_MIN_VALUE..HUE_PERIOD
+        private val HUE_RANGE = HUE_MIN_VALUE..<HUE_PERIOD
     }
 
 }

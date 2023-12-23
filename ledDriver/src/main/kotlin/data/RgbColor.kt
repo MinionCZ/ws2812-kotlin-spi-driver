@@ -12,7 +12,7 @@ class RgbColor(r: Int, g: Int, b: Int) : Color {
     }
 
     private fun validateRgbParameter(colorValue: Int, message: String): Int {
-        require(colorValue in ColorConstants.RGB_VALUE_RANGE) {
+        require(colorValue in RGB_VALUE_RANGE) {
             throw IllegalArgumentException(message)
         }
         return colorValue
@@ -42,7 +42,8 @@ class RgbColor(r: Int, g: Int, b: Int) : Color {
 
 
     companion object {
-
+        const val MAX_RGB_VALUE = 255
+        val RGB_VALUE_RANGE = 0..MAX_RGB_VALUE
 
     }
 
