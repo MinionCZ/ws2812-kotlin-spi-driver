@@ -28,20 +28,14 @@ application {
 }
 
 tasks.jar {
+    enabled = false
+}
+tasks.shadowJar{
     manifest {
         attributes["Main-Class"] = mainClassPath
         attributes
     }
-    from(
-        configurations
-            .runtimeClasspath
-            .get()
-            .files
-    )
 }
-//tasks.shadowJar{
-//
-//}
 
 kotlin {
     jvmToolchain(8)
