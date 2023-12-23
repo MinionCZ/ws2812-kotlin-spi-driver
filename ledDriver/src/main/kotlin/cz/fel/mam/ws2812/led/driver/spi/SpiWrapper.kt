@@ -8,10 +8,11 @@ import java.io.FileOutputStream
 import com.sun.jna.Pointer
 import java.io.FileDescriptor
 import kotlin.reflect.KProperty1
+import kotlin.reflect.jvm.isAccessible
 
 
 //Todo handle visibility modifiers
-class SpiWrapper (val spiDeviceName: String) {
+class SpiWrapper(val spiDeviceName: String) {
 
 
     private val spiDeviceFd: Int
@@ -35,16 +36,19 @@ class SpiWrapper (val spiDeviceName: String) {
     private fun extractUnixFdFromFd(fd: FileDescriptor): Int {
         val fdClass = fd::class
         val fdProperty = fdClass.members.first { it.name == "fd" } as KProperty1<Any, *>
+        fdProperty.isAccessible = true
         return fdProperty.get(fd) as Int
     }
 
     private fun initSpi(fd: Int) {
         val spiFrequency: Pointer = Memory(Native.getNativeSize(Int::class.java).toLong())
         spiFrequency.setInt(0, SPI_SPEED_IN_HERTZ)
-        C_STD_LIB.ioctl(fd, MEMORY_SPI_WR_MEMORY_ADDRESS, spiFrequency)
+        check(C_STD_LIB.ioctl(fd, MEMORY_SPI_WR_MEMORY_ADDRESS, spiFrequency) == 0){
+            throw IllegalStateException("Unable to set correct spi speed by ioctl")
+        }
     }
 
-    fun write(payload: ByteArray){
+    fun write(payload: ByteArray) {
         spiDeviceOutputStream.write(payload)
     }
 
