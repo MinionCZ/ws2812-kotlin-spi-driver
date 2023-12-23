@@ -33,15 +33,54 @@ class RgbColor(r: Int, g: Int, b: Int) : Color {
     }
 
 
-
     override fun serializeForSpi(): List<Int> = listOf(
         mapColorValueToSpiPayload(r),
         mapColorValueToSpiPayload(g),
         mapColorValueToSpiPayload(b)
     ).flatten()
 
+    fun toHsvColor(): HsvColor {
+        val redCoef = calcualteColorCoeficient(r)
+        val greenCoef = calcualteColorCoeficient(g)
+        val blueCoef = calcualteColorCoeficient(b)
+        val maxCoef = maxOf(redCoef, greenCoef, blueCoef)
+        val minCoef = minOf(redCoef, greenCoef, blueCoef)
+        val delta = maxCoef - minCoef
+        val hue = calculateHue(redCoef, greenCoef, blueCoef, maxCoef, minCoef)
+        val saturation = calculateSaturation(maxCoef, delta)
+        return HsvColor(hue, saturation, maxCoef)
+    }
 
-    companion object {
+    private fun calcualteColorCoeficient(value: Int): Double = value.toDouble() / MAX_RGB_VALUE.toDouble()
+
+    private fun calculateHue(
+        redCoef: Double,
+        greenCoef: Double,
+        blueCoef: Double,
+        maxCoef: Double,
+        minCoef: Double
+    ): Double {
+        val delta = maxCoef - minCoef
+        val hue = when {
+            delta == 0.0 -> 0.0
+            maxCoef == redCoef -> greenCoef.minus(blueCoef).div(delta).mod(6.0)
+            maxCoef == greenCoef -> blueCoef.minus(redCoef).div(delta).plus(2)
+            maxCoef == blueCoef -> redCoef.minus(greenCoef).div(delta).plus(4)
+            else -> error("Unreachable status reached in calculateHue")
+        }
+        return hue * 60.0
+    }
+
+    private fun calculateSaturation(maxCoef: Double, delta: Double): Double =
+        if (maxCoef == 0.0) {
+            0.0
+        } else {
+            delta / maxCoef
+        }
+
+    companion
+
+    object {
         const val MAX_RGB_VALUE = 255
         val RGB_VALUE_RANGE = 0..MAX_RGB_VALUE
 
