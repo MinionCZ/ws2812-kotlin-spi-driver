@@ -2,9 +2,11 @@ package cz.fel.mam.ws2812.led.driver.spi
 
 import com.sun.jna.Library
 import com.sun.jna.Native
+import com.sun.jna.Pointer
 import com.sun.jna.PointerType
 import com.sun.jna.ptr.IntByReference
 import java.io.FileDescriptor
+import java.io.FileOutputStream
 import kotlin.reflect.KProperty1
 import kotlin.reflect.jvm.isAccessible
 
@@ -14,13 +16,15 @@ class SpiWrapper(val spiDeviceName: String) {
 
 
     private val spiDeviceFd: Int
+    private val outputStream: FileOutputStream
 
     init {
         require(spiDeviceName.isNotBlank()) {
             "SpiDeviceName cannot be blank or empty"
         }
+        outputStream = FileOutputStream(spiDeviceName)
 
-        spiDeviceFd = C_STD_LIB.open(spiDeviceName, O_WRONLY)
+        spiDeviceFd = extractUnixFdFromFd(outputStream.fd)
         check(spiDeviceFd > 0) {
             "Error: spi fd is $spiDeviceFd"
         }
@@ -48,20 +52,22 @@ class SpiWrapper(val spiDeviceName: String) {
     }
 
     fun write(payload: ByteArray) {
-        val retVal = C_STD_LIB.write(spiDeviceFd, payload, payload.size)
-        println("Writing")
-        check(retVal == payload.size) {
-            "Error occurred during writing to spi value was $retVal"
-        }
-        println("Correctly sent $retVal")
+//        val data: Pointer = Memory(Native.getNativeSize(Byte::class.java).toLong() * payload.size)
+//        for (i in payload.indices) {
+//            data.setByte(i.toLong(), payload[i])
+//        }
+//        C_STD_LIB.write(spiDeviceFd, data, payload.size)
+//        Memory.disposeAll()
+        outputStream.write(payload)
+
+
     }
 
 
     companion object {
         private val C_STD_LIB = Native.load("c", CStdLib::class.java) as CStdLib
-        private const val SPI_SPEED_IN_HERTZ = 8000000
+        private const val SPI_SPEED_IN_HERTZ = 8_500_000
         private const val MEMORY_SPI_WR_MEMORY_ADDRESS = 1_074_031_364
-        private const val O_WRONLY = 1
     }
 }
 
@@ -69,5 +75,5 @@ class SpiWrapper(val spiDeviceName: String) {
 private interface CStdLib : Library {
     fun ioctl(fd: Int, request: Int, pointer: PointerType): Int
     fun open(path: String, flags: Int): Int
-    fun write(fd: Int, data: ByteArray, len: Int): Int
+    fun write(fd: Int, data: Pointer, len: Int): Int
 }
