@@ -8,7 +8,7 @@ fun main() {
 
     for(i in 0..10){
         val payload = ByteArray(24*51){
-            (0b11111100).toByte()
+            (0b11111110).toByte()
         }
         spiWrapper.write(payload)
         Thread.sleep(1000);
