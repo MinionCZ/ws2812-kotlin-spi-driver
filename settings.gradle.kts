@@ -10,6 +10,10 @@ rootProject.name = "WS2812KotlinSpiDriver"
 
 
 dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
     versionCatalogs {
         create("externalLibraries") {
             library("jna", "net.java.dev.jna:jna:$jnaVersion")
@@ -18,5 +22,6 @@ dependencyResolutionManagement {
         }
     }
 }
-include("web")
 include("ledDriver")
+include("web")
+rootProject.name = "Ws2812KotlinSpiDriver"

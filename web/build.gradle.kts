@@ -1,7 +1,9 @@
+val mainClassPath = "cz.fel.mam.ws2812.web.MainKt"
+
 plugins {
     kotlin("jvm")
     application
-    externalLibraries.plugins.fatJar
+    alias(externalLibraries.plugins.fatJar)
 }
 
 group = "cz.fel.mam.ws2812.web"
@@ -22,11 +24,13 @@ tasks.test {
 
 
 application {
-    mainClass.set("cz.fel.mam.ws2812.web.MainKt")
+    mainClass.set(mainClassPath)
 }
+
 tasks.jar {
     manifest {
-        attributes["Main-Class"] = "MainKt"
+        attributes["Main-Class"] = mainClassPath
+        attributes
     }
     from(
         configurations
@@ -35,6 +39,9 @@ tasks.jar {
             .files
     )
 }
+//tasks.shadowJar{
+//
+//}
 
 kotlin {
     jvmToolchain(8)

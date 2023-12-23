@@ -12,8 +12,6 @@ repositories {
 dependencies {
     implementation(externalLibraries.jna)
     implementation(kotlin("reflect"))
-
-
 }
 
 tasks.test {
