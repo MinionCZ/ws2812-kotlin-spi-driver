@@ -1,8 +1,8 @@
 package cz.fel.mam.ws2812.led.driver.spi
 
 internal enum class SpiBitsRepresentation(val representation: Int) {
-    ONE(0b1110),
-    ZERO(0b1000);
+    ONE(0b11111000),
+    ZERO(0b11100000);
 
     companion object {
         fun fromBitValue(bitValue: Int): SpiBitsRepresentation = when (bitValue) {

@@ -34,8 +34,8 @@ class RgbColor(r: Int, g: Int, b: Int) : Color {
 
 
     override fun serializeForSpi(): List<Int> = listOf(
-        mapColorValueToSpiPayload(r),
         mapColorValueToSpiPayload(g),
+        mapColorValueToSpiPayload(r),
         mapColorValueToSpiPayload(b)
     ).flatten()
 
