@@ -66,7 +66,10 @@ class SpiWrapper(val spiDeviceName: String) {
 
     companion object {
         private val C_STD_LIB = Native.load("c", CStdLib::class.java) as CStdLib
-        private const val SPI_SPEED_IN_HERTZ = 6_666_666
+
+//        private const val SPI_SPEED_IN_HERTZ = 6_666_666 //6.4MHz
+//        private const val SPI_SPEED_IN_HERTZ = 24_000_000 // 6.95 data sbernice
+                private const val SPI_SPEED_IN_HERTZ = 6_400_000
         private const val MEMORY_SPI_WR_MEMORY_ADDRESS = 1_074_031_364
     }
 }
