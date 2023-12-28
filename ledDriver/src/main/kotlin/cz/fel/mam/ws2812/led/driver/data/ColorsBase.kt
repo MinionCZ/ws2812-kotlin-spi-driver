@@ -11,15 +11,16 @@ internal object ColorConstants {
 
 
 internal interface Color {
-    fun serializeForSpi(): List<Int>
+    fun serializeForSpi(): List<Byte>
     fun mapColorValueToSpiPayload(payloadInRgb: Int): List<Byte> {
         var colorValue = payloadInRgb
         return List(ColorConstants.SPI_BYTES_PER_COLOR) {
             val lastBitValue = colorValue.getLowestBitSpiRepresentation()
             colorValue = colorValue.shr(1)
             val preLastBitValue = colorValue.getLowestBitSpiRepresentation()
+            colorValue = colorValue.shr(1)
             combineSpiBitsRepresentationsIntoByte(preLastBitValue, lastBitValue)
-        }
+        }.reversed()
     }
 }
 
@@ -29,7 +30,7 @@ private fun Int.getLowestBitSpiRepresentation(): SpiBitsRepresentation =
 private fun combineSpiBitsRepresentationsIntoByte(
     preLastBitRepresentation: SpiBitsRepresentation,
     lastBitRepresentation: SpiBitsRepresentation
-): Byte = preLastBitRepresentation
+) = preLastBitRepresentation
     .representation.shl(4)
     .plus(lastBitRepresentation.representation)
     .toByte()
