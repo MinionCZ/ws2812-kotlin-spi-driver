@@ -1,6 +1,7 @@
 package cz.fel.mam.ws2812.led.driver
 
 import cz.fel.mam.ws2812.led.driver.data.Color
+import cz.fel.mam.ws2812.led.driver.data.HsvColor
 import cz.fel.mam.ws2812.led.driver.data.RgbColor
 import cz.fel.mam.ws2812.led.driver.spi.SpiWrapper
 
@@ -13,10 +14,22 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
             stripColors = initNewStripColors()
         }
 
-    private var stripColors: List<RgbColor> = initNewStripColors()
+    var stripColors: List<RgbColor> = initNewStripColors()
+        private set
 
-    init {
+
+    fun updateStrip(colors: List<RgbColor>): List<RgbColor> {
+        colors.checkThatNumberOfColorsIsSameAsLeds()
+        stripColors = colors
         spiWrapper.write(stripColors.toSpiPayload())
+        return stripColors
+    }
+
+    fun updateStrip(colors: List<HsvColor>): List<HsvColor> {
+        colors.checkThatNumberOfColorsIsSameAsLeds()
+        stripColors = colors.map { it.toRgbColor() }
+        spiWrapper.write(stripColors.toSpiPayload())
+        return colors
     }
 
 
@@ -26,11 +39,19 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
         }
         return numberOfLeds
     }
+
     private fun List<Color>.toSpiPayload() = this.reversed().map { it.serializeForSpi() }.flatten().toByteArray()
-    private fun initNewStripColors(): List<RgbColor> = List(numberOfLeds) {
+
+    private fun initNewStripColors(): MutableList<RgbColor> = MutableList(numberOfLeds) {
         RgbColor(0, 0, 0)
     }.also {
         spiWrapper.write(it.toSpiPayload())
+    }
+
+    private fun List<Color>.checkThatNumberOfColorsIsSameAsLeds() {
+        require(this.size == numberOfLeds) {
+            "Number of passed colors (${this.size}) is not equal to number of leds ($numberOfLeds)"
+        }
     }
 
     companion object {
