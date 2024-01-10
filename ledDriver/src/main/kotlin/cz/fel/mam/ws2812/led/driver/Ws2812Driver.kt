@@ -18,16 +18,9 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
         private set
 
 
-    fun updateStrip(colors: List<RgbColor>): List<RgbColor> {
+    fun <T : Color> updateStripColors(colors: List<T>): List<T> {
         colors.checkThatNumberOfColorsIsSameAsLeds()
-        stripColors = colors
-        spiWrapper.write(stripColors.toSpiPayload())
-        return stripColors
-    }
-
-    fun updateStrip(colors: List<HsvColor>): List<HsvColor> {
-        colors.checkThatNumberOfColorsIsSameAsLeds()
-        stripColors = colors.map { it.toRgbColor() }
+        stripColors = colors.toRgbColor()
         spiWrapper.write(stripColors.toSpiPayload())
         return colors
     }
@@ -54,8 +47,17 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
         }
     }
 
-    companion object {
-        private val NUMBER_OF_LEDS_RANGE = 0..1000
+    private fun <T : Color> List<T>.toRgbColor(): List<RgbColor> {
+        return this.map {
+            when (it) {
+                is RgbColor -> it
+                is HsvColor -> it.toRgbColor()
+                else -> error("Unknown color type has occurred")
+            }
+        }
     }
 
+    companion object {
+        private val NUMBER_OF_LEDS_RANGE = 1..1000
+    }
 }

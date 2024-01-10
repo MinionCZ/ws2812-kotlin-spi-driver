@@ -10,7 +10,7 @@ import kotlin.reflect.KProperty1
 import kotlin.reflect.jvm.isAccessible
 
 
-internal class SpiWrapper(val spiDeviceName: String) {
+internal class SpiWrapper(spiDeviceName: String) {
 
 
     private val spiDeviceFd: Int
@@ -26,7 +26,6 @@ internal class SpiWrapper(val spiDeviceName: String) {
         check(spiDeviceFd > 0) {
             "Error: spi fd is $spiDeviceFd"
         }
-        println("Spi fd is $spiDeviceFd")
         initSpi(spiDeviceFd)
     }
 
