@@ -1,0 +1,27 @@
+image: openjdk:8-jdk-alpine
+
+
+stages:
+  - build
+  - test
+  - publish
+
+
+
+build:
+  stage: build
+  script:
+    - ./gradlew clean build
+
+test:
+  stage: test
+  script:
+    - echo "Nothing to see here :("
+
+
+publish:
+  stage: publish
+#  only:
+#    - master
+  script:
+    - ./gradlew publish
