@@ -1,4 +1,4 @@
-package data
+package cz.fel.mam.ws2812.led.driver.data
 
 class RgbColor(r: Int, g: Int, b: Int) : Color {
     val r: Int
@@ -33,9 +33,9 @@ class RgbColor(r: Int, g: Int, b: Int) : Color {
     }
 
 
-    override fun serializeForSpi(): List<Int> = listOf(
-        mapColorValueToSpiPayload(r),
+    override fun serializeForSpi(): List<Byte> = listOf(
         mapColorValueToSpiPayload(g),
+        mapColorValueToSpiPayload(r),
         mapColorValueToSpiPayload(b)
     ).flatten()
 

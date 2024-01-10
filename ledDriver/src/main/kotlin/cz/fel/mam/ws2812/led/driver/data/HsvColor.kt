@@ -1,4 +1,4 @@
-package data
+package cz.fel.mam.ws2812.led.driver.data
 
 import kotlin.math.abs
 
@@ -78,7 +78,7 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
         }
 
 
-    override fun serializeForSpi(): List<Int> = toRgbColor().serializeForSpi()
+    override fun serializeForSpi(): List<Byte> = toRgbColor().serializeForSpi()
 
 
     companion object {
