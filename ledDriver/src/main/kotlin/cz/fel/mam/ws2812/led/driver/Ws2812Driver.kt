@@ -33,7 +33,7 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
         return numberOfLeds
     }
 
-    private fun List<Color>.toSpiPayload() = this.reversed().map { it.serializeForSpi() }.flatten().toByteArray()
+    private fun List<Color>.toSpiPayload() = this.map { it.serializeForSpi() }.flatten().toByteArray()
 
     private fun initNewStripColors(): MutableList<RgbColor> = MutableList(numberOfLeds) {
         RgbColor(0, 0, 0)

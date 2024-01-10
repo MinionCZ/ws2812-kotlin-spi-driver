@@ -2,7 +2,7 @@ package cz.fel.mam.ws2812.led.driver
 
 object Ws2812DriversManager {
 
-    private val SPIDEV_DEVICE_PATH_REGEX = Regex.fromLiteral("^\\/dev\\/spidev[0-3]\\.[0-3]\$")
+    private val SPIDEV_DEVICE_PATH_REGEX = Regex("^/dev/spidev[0-3]\\.[0-3]\$")
 
 
     private val driverInstances: MutableMap<String, Ws2812Driver> = mutableMapOf()

@@ -10,7 +10,7 @@ fun main() {
     }
 
     val turnedOff = List(51) {
-        RgbColor(0, 0, 0)
+        RgbColor(0, 0, (it + 1) * 5)
     }
 
     while (true) {
