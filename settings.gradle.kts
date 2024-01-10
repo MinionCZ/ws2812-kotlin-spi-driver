@@ -22,6 +22,9 @@ dependencyResolutionManagement {
         }
     }
 }
+
+
+
+
 include("ledDriver")
-include("web")
 rootProject.name = "Ws2812KotlinSpiDriver"
