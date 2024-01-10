@@ -1,4 +1,4 @@
-val GITLAB_PUBLISH_URL = "https://gitlab.example.com/api/v4/projects/29980/packages/maven"
+val gitlabPublishUrl = "https://gitlab.fel.cvut.cz/api/v4/projects/29980/packages/maven"
 
 
 plugins {
@@ -36,7 +36,7 @@ publishing {
     repositories {
         maven {
             name = "FelGitlabRepository"
-            url = uri(GITLAB_PUBLISH_URL)
+            url = uri(gitlabPublishUrl)
             authentication {
                 create("header", HttpHeaderAuthentication::class)
             }
