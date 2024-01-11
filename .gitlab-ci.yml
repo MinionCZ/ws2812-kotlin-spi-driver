@@ -21,7 +21,7 @@ test:
 
 publish:
   stage: publish
-#  only:
-#    - master
+  only:
+    - master
   script:
     - ./gradlew publish
