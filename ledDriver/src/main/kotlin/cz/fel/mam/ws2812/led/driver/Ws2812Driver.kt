@@ -25,6 +25,14 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
         return colors
     }
 
+    fun <T : Color> fillStripWithColor(color: T): T {
+        val colors = List(numberOfLeds) {
+            color
+        }
+        updateStripColors(colors)
+        return color
+    }
+
 
     private fun checkIfNumberOfLedsIsInRange(numberOfLeds: Int): Int {
         require(numberOfLeds in NUMBER_OF_LEDS_RANGE) {
