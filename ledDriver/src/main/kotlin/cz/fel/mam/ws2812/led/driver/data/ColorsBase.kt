@@ -10,7 +10,7 @@ internal object ColorConstants {
 }
 
 
-internal interface Color {
+interface Color {
     fun serializeForSpi(): List<Byte>
     fun mapColorValueToSpiPayload(payloadInRgb: Int): List<Byte> {
         var colorValue = payloadInRgb

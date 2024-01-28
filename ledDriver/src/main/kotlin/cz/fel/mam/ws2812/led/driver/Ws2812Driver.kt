@@ -1,7 +1,6 @@
 package cz.fel.mam.ws2812.led.driver
 
 import cz.fel.mam.ws2812.led.driver.data.Color
-import cz.fel.mam.ws2812.led.driver.data.HsvColor
 import cz.fel.mam.ws2812.led.driver.data.RgbColor
 import cz.fel.mam.ws2812.led.driver.spi.SpiWrapper
 
@@ -14,13 +13,13 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
             stripColors = initNewStripColors()
         }
 
-    var stripColors: List<RgbColor> = initNewStripColors()
+    var stripColors: List<Color> = initNewStripColors()
         private set
 
 
-    fun <T : Color> updateStripColors(colors: List<T>): List<T> {
+    fun updateStripColors(colors: List<Color>): List<Color> {
         colors.checkThatNumberOfColorsIsSameAsLeds()
-        stripColors = colors.toRgbColor()
+        stripColors = colors
         spiWrapper.write(stripColors.toSpiPayload())
         return colors
     }
@@ -55,15 +54,6 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
         }
     }
 
-    private fun <T : Color> List<T>.toRgbColor(): List<RgbColor> {
-        return this.map {
-            when (it) {
-                is RgbColor -> it
-                is HsvColor -> it.toRgbColor()
-                else -> error("Unknown color type has occurred")
-            }
-        }
-    }
 
     companion object {
         private val NUMBER_OF_LEDS_RANGE = 1..1000
