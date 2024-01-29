@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "cz.fel.mam.ws2812.led.driver"
-version = "1.0.2"
+version = "1.0.3"
 
 repositories {
     mavenCentral()

@@ -66,6 +66,19 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
         return RgbColor(r, g, b)
     }
 
+
+    fun calculateDifferenceBetweenColors(other: HsvColor): HsvColor {
+        val saturation = this.s - other.s
+        val value = this.v - other.v
+        val hue = this.h - other.h
+        val inverseHue = this.h + HUE_PERIOD - other.h
+        return if (abs(inverseHue) < abs(hue)) {
+            HsvColor(h = inverseHue, s = saturation, v = value)
+        } else {
+            HsvColor(h = hue, s = saturation, v = value)
+        }
+    }
+
     private fun calculateRgbCoefficients(c: Double, x: Double): Triple<Double, Double, Double> =
         when (h) {
             in 0.0..<60.0 -> Triple(c, x, 0.0)
