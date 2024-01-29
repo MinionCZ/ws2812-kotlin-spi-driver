@@ -95,10 +95,10 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
 
 
     companion object {
-        private val SATURATION_AND_VALUE_RANGE = 0.0..1.0
+        val SATURATION_AND_VALUE_RANGE = 0.0..1.0
         private const val HUE_PERIOD = 360.0
         private const val HUE_MIN_VALUE = 0.0
-        private val HUE_RANGE = HUE_MIN_VALUE..<HUE_PERIOD
+        val HUE_RANGE = HUE_MIN_VALUE..<HUE_PERIOD
     }
 
 }

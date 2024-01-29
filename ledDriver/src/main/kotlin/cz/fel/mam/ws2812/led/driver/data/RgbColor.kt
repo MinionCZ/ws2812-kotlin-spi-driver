@@ -78,12 +78,9 @@ class RgbColor(r: Int, g: Int, b: Int) : Color {
             delta / maxCoef
         }
 
-    companion
-
-    object {
+    companion object {
         const val MAX_RGB_VALUE = 255
         val RGB_VALUE_RANGE = 0..MAX_RGB_VALUE
-
     }
 
 }
