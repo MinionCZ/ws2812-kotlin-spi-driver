@@ -56,6 +56,6 @@ class Ws2812Driver internal constructor(deviceName: String, numberOfLeds: Int) {
 
 
     companion object {
-        private val NUMBER_OF_LEDS_RANGE = 0..1000
+        val NUMBER_OF_LEDS_RANGE = 0..1000
     }
 }
