@@ -114,6 +114,9 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
 
 
     override fun serializeForSpi(): List<Byte> = toRgbColor().serializeForSpi()
+    override fun toString(): String {
+        return "HsvColor(h=$h, s=$s, v=$v)"
+    }
 
 
     data class ColorDifference(val hueDifference: Double, val saturationDifference: Double, val valueDifference: Double)
@@ -124,5 +127,6 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
         private const val HUE_PERIOD = 360.0
         val HUE_RANGE = 0.0..359.999
     }
+
 
 }

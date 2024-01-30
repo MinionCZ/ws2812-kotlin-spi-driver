@@ -78,6 +78,11 @@ class RgbColor(r: Int, g: Int, b: Int) : Color {
             delta / maxCoef
         }
 
+    override fun toString(): String {
+        return "RgbColor(r=$r, g=$g, b=$b)"
+    }
+
+
     companion object {
         const val MAX_RGB_VALUE = 255
         val RGB_VALUE_RANGE = 0..MAX_RGB_VALUE
