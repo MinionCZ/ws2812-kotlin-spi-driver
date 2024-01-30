@@ -88,17 +88,18 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
     }
 
 
-    fun calculateDifferenceBetweenColors(other: HsvColor): HsvColor {
-        val saturation = this.s - other.s
-        val value = this.v - other.v
-        val hue = this.h - other.h
+    fun calculateDifferenceBetweenColors(other: HsvColor): ColorDifference {
+        val saturation = (this.s - other.s) * -1.0
+        val value = (this.v - other.v) * -1.0
+        val hue = (this.h - other.h) * -1.0
         val inverseHue = this.h + HUE_PERIOD - other.h
         return if (abs(inverseHue) < abs(hue)) {
-            HsvColor(h = inverseHue, s = saturation, v = value)
+            ColorDifference(hueDifference = inverseHue, saturationDifference = saturation, valueDifference = value)
         } else {
-            HsvColor(h = hue, s = saturation, v = value)
+            ColorDifference(hueDifference = hue, saturationDifference = saturation, valueDifference = value)
         }
     }
+
 
     private fun calculateRgbCoefficients(c: Double, x: Double): Triple<Double, Double, Double> =
         when (h) {
@@ -113,6 +114,9 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
 
 
     override fun serializeForSpi(): List<Byte> = toRgbColor().serializeForSpi()
+
+
+    data class ColorDifference(val hueDifference: Double, val saturationDifference: Double, val valueDifference: Double)
 
 
     companion object {
