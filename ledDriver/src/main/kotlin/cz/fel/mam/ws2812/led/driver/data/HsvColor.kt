@@ -10,49 +10,70 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
     val v: Double
 
     init {
-        this.h = checkHueRange(h, "Hue is out of range from 0 to 360, but was $h")
-        this.s =
-            checkSaturationAndValueColorRange(s, "Saturation needs to be in range from 0 to 1, but was $s")
-        this.v = checkSaturationAndValueColorRange(v, "Value needs to be in range from 0 to 1, but was $v")
+        this.h = h.checkIfValueIsInRange(HUE_RANGE, "Hue is out of range from 0 to 360, but was $h")
+        this.s = s.checkIfValueIsInRange(
+            SATURATION_AND_VALUE_RANGE,
+            "Saturation needs to be in range from 0 to 1, but was $s"
+        )
+        this.v =
+            v.checkIfValueIsInRange(SATURATION_AND_VALUE_RANGE, "Value needs to be in range from 0 to 1, but was $v")
     }
 
-    private fun checkSaturationAndValueColorRange(color: Double, errorMessage: String): Double {
-        require(color in SATURATION_AND_VALUE_RANGE) {
+    private fun Double.checkIfValueIsInRange(range: ClosedRange<Double>, errorMessage: String): Double {
+        require(this in range) {
             errorMessage
         }
-        return color
+        return this
     }
 
-    private fun checkHueRange(hue: Double, errorMessage: String): Double {
-        require(hue in HUE_RANGE) {
-            errorMessage
-        }
-        return hue
-    }
-
+    /**
+     * Creates new instance of Hsv color with updated attributes. New attributes are checked if they are in correct hsv range
+     */
     fun createColorWithUpdatedValuesBy(h: Double, s: Double, v: Double, allowHueModulation: Boolean = false): HsvColor {
-        val newS = checkSaturationAndValueColorRange(
-            this.s + s,
+        val newS = this.s.plus(s).checkIfValueIsInRange(
+            SATURATION_AND_VALUE_RANGE,
             "Sum of old saturation (${this.s}) and passed value ($s) is not in range from 0 to 1"
         )
-        val newV = checkSaturationAndValueColorRange(
-            this.v + v, "Sum of old value (${this.v}) and new value ($v) is not in range from 0 to 1"
+        val newV = this.v.plus(v).checkIfValueIsInRange(
+            SATURATION_AND_VALUE_RANGE, "Sum of old value (${this.v}) and new value ($v) is not in range from 0 to 1"
         )
-        val newH = if (allowHueModulation) checkHueWhenModulationIsAllowed(h)
-        else checkHueRange(
-            this.h + h,
-            "Sum of hue value (${this.h}) and passedValue ($h) is out of range from 0 to 360"
-        )
+        val newH = if (allowHueModulation) {
+            this.h.plus(h).mod(HUE_PERIOD)
+        } else {
+            this.h.plus(h).checkIfValueIsInRange(
+                HUE_RANGE,
+                "Sum of hue value (${this.h}) and passedValue ($h) is out of range from 0 to 360"
+            )
+        }
         return HsvColor(newH, newS, newV)
     }
 
 
-    private fun checkHueWhenModulationIsAllowed(hueAddition: Double): Double {
-        val newHue = this.h + hueAddition
-        require(newHue >= HUE_MIN_VALUE) {
-            "Sum of hue value (${this.h}) and passedValue ($hueAddition) is lower than 0"
+    /**
+     * Creates new instance of Hsv color with updated attributes. New attributes are automatically capped to fit into nearest
+     * hsv boundary. This is usefull when you expect that you operations can have some minor rounding problems
+     */
+    fun createColorWithChangedCappedValuesBy(
+        h: Double,
+        s: Double,
+        v: Double,
+        allowHueModulation: Boolean = false
+    ): HsvColor {
+        val newS = this.s.plus(s).capToBoundaries(SATURATION_AND_VALUE_RANGE)
+        val newV = this.v.plus(v).capToBoundaries(SATURATION_AND_VALUE_RANGE)
+        val newH = if (allowHueModulation) {
+            (this.h + h).mod(HUE_PERIOD)
+        } else {
+            this.h.plus(h).capToBoundaries(HUE_RANGE)
         }
-        return newHue.mod(HUE_PERIOD)
+        return HsvColor(newH, newS, newV)
+    }
+
+
+    private fun Double.capToBoundaries(boundaries: ClosedRange<Double>): Double = when {
+        this in boundaries -> this
+        this < boundaries.start -> boundaries.start
+        else -> boundaries.endInclusive
     }
 
     fun toRgbColor(): RgbColor {
@@ -97,8 +118,7 @@ class HsvColor(h: Double, s: Double, v: Double) : Color {
     companion object {
         val SATURATION_AND_VALUE_RANGE = 0.0..1.0
         private const val HUE_PERIOD = 360.0
-        private const val HUE_MIN_VALUE = 0.0
-        val HUE_RANGE = HUE_MIN_VALUE..<HUE_PERIOD
+        val HUE_RANGE = 0.0..359.999
     }
 
 }
